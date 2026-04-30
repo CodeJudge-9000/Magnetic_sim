@@ -1,18 +1,12 @@
-# -*- coding: utf-8 -*-
 """
 Created on Thu Apr 30 16:42:42 2026
+
+Last edit on Thu Apr 30 20:12:12 2026
 
 @author: Johannes
 """
 
-# -*- coding: utf-8 -*-
-"""
-Spyder Editor
-
-This is a temporary script file.
-"""
-
-# Quick ISING model inspired magnetic sim - no external field, same interaction strength, only interaction with closest 6 neighbors, using Boltzmann distribution for states
+# Quick ISING model inspired magnetic sim - cubic topology (6 neighbors), no external field, same interaction strength, only interaction with closest 6 neighbors, using Boltzmann distribution for states
 # Can be wrapped in loop to get statistical outputs
 # Note to self: With only spin, not having objects in array would be faster computationally. Object array is slower, but allows more complex info. Could also be kept in multi arrays interacting, not needing objects. The whole object-approach adds an additional layers of (possibly) uneeded complexity
 # Got tired of atom object, gone now. Too much back-and-forth.
@@ -67,7 +61,7 @@ class magnetic_material():
             self.system = np.ones(sysSize_Local)
             
         elif self.initSpins == -1:
-            self.system = np.zeros(sysSize_Local)
+            self.system = np.full(sysSize_Local, -1)
             
         # If the initial spin is None, and therefore should be random, first create zero-array
         elif self.initSpins == None:
@@ -204,7 +198,7 @@ class magnetic_material():
 # With the material system and methods defined, we now define a simulation model, based on this class
 class Magnetic_Sim():
     
-    def __init__(self, sysSize = None, initSpins = None, temperature = 273.15, interactionEnergy = 0.02):
+    def __init__(self, sysSize = None, initSpins = None, temperature = 273.15, interactionEnergy = 0.01):
         """
         Interaction energy is given in eVs (for iron, typically 0.02 eV - 0.03 eV), temperature in kelvins, and initSpins can be set to all 1s or -1s, or None for all random (default)
         
@@ -253,7 +247,7 @@ class Magnetic_Sim():
             siteH = self.material.get_site_hamiltonian((x,y,z))
             
             # The change of the system can be found by flipping the spin, which effectively means take the opposite of the hamiltonian
-            dE = -1*siteH
+            dE = -2*siteH
             
             # Then check if the change of system energy would be negative (meaning a lower energy state would be achieved) if we flip the spin at this site
             # If the system would go to a lower-energy state (or no change), flip the spin
@@ -295,7 +289,7 @@ class Magnetic_Sim():
     
     
 # Sim testing with 10 in height
-sim = Magnetic_Sim(sysSize=(200,200,10), temperature=100, initSpins=None,interactionEnergy=0.02)
+sim = Magnetic_Sim(sysSize=(200,200,10), temperature=100, initSpins=None,interactionEnergy=0.01)
 initial_spins = sim.get_spins()
 sim.run_sim(maxN=1000000)
 end_spins = sim.get_spins()
@@ -313,20 +307,3 @@ plt.show()
 plt.imshow(end_spins[:,:,5])
 plt.title("Final state")
 plt.show()
-
-# ## Test code
-# total = 0
-# testMat = magnetic_material(sysSize = (10,10,10), initSpins = 1)
-# reference = np.sum(testMat.get_energies())
-# for i in range(100):
-#     testMat = magnetic_material(sysSize = (10,10,10))
-#     # print("Spins")
-#     # print(testMat.get_spins())
-#     # print("\nEnergies")
-#     # print(testMat.get_energies())
-#     # print("\nSum")
-#     summed = np.sum(testMat.get_energies())
-#     #print(summed)
-#     total += summed
-
-# print(f"Total relative: {total/reference}")
