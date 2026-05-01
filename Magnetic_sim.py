@@ -16,7 +16,7 @@ import numpy as np
 import random
 
 
-# Now whole simulation object
+# Material object, with spins, access, and update methods
 class magnetic_material():
     """
     Magnetic material, consisting of some 3D bulk object containing atom objects.
